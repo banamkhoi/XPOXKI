@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO cơ bản -->
+  <title>XPOXKI</title>
+  <meta name="description" content="XPOXKI BIO">
+  <meta name="theme-color" content="#5fb83c">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Minecraft Link Bio">
+  <meta property="og:description" content="Trang link cá nhân phong cách Minecraft.">
+  <meta property="og:image" content="https://minotar.net/helm/Steve/256.png">
+
+  <!-- Favicon pixel (SVG inline) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235b8c3a'/%3E%3Crect width='16' height='5' fill='%2370a447'/%3E%3Crect x='3' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='10' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23553'/%3E%3C/svg%3E">
+
+  <!-- Font: Inter (đọc dễ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* ==========================================================
+       FONT MINECRAFT (pixel) – tải từ GitHub
+       ========================================================== */
+    @font-face {
+      font-family: 'MinecraftFont';
+      src: url('https://raw.githubusercontent.com/banamkhoi/beominecraft/main/minecraft.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* ==========================================================
+       MINECRAFT LINK BIO – STYLE
+       Dimension: body.overworld / body.nether / body.end
+       Khóa nội dung trước khi click: body.locked
+       ========================================================== */
+
+    :root {
+      --accent: #5fb83c;
+      --accent-2: #3e7d22;
+      --diamond: #4fd1d9;
+      --ender: #8e5cd9;
+      --stone: #2b2d30;
+      --dirt: #6b4a2b;
+      --glow: rgba(95, 184, 60, 0.55);
+      --particle: #9be36a;
+      --panel: rgba(18, 18, 20, 0.55);
+      --text: #f2f2f2;
+      --muted: #bdbdbd;
+      --base-grad: linear-gradient(180deg, #6ea6e8 0%, #2d4f2a 60%, #1e3a1a 100%);
+    }
+
+    body.nether {
+      --accent: #ff7a1a;
+      --accent-2: #8a1c10;
+      --glow: rgba(255, 122, 26, 0.6);
+      --particle: #ffb347;
+      --base-grad: linear-gradient(180deg, #3a0c05 0%, #7a1d0c 55%, #2a0a03 100%);
+    }
+
+    body.end {
+      --accent: #b06cff;
+      --accent-2: #3b1466;
+      --glow: rgba(176, 108, 255, 0.6);
+      --particle: #d9a6ff;
+      --base-grad: linear-gradient(180deg, #0b0215 0%, #2a0f4a 60%, #07010f 100%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--base-grad);
+      overflow-x: hidden;
+      transition: background 0.8s ease;
+    }
+
+    /* Khi chưa click to enter: làm mờ toàn bộ nội dung */
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+    body.locked .bg-img,
+    body.locked .portal-fx,
+    body.locked #particles,
+    body.locked .container {
+      filter: blur(14px) brightness(0.8);
+    }
+    .bg-img, .portal-fx, #particles, .container {
+      transition: filter 0.9s ease, opacity 0.9s ease;
+    }
+
+    /* Custom scrollbar kiểu Minecraft */
+    ::-webkit-scrollbar { width: 12px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border: 3px solid #000; }
+
+    .pixel { font-family: 'MinecraftFont', monospace; letter-spacing: 1px; }
+    .small { font-size: 9px; }
+    .muted { color: var(--muted); }
+
+    .bg-img {
+      position: fixed;
+      inset: -30px;
+      width: calc(100% + 60px);
+      height: calc(100% + 60px);
+      object-fit: cover;
+      z-index: 0;
+      filter: saturate(0.9);
+      transition: transform 0.2s linear;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.6) 100%),
+        rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+    }
+
+    .portal-fx {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 110%, var(--glow), transparent 60%);
+    }
+    body.nether .portal-fx,
+    body.end .portal-fx {
+      opacity: 0.55;
+      animation: portalPulse 5s ease-in-out infinite;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: 3;
+      will-change: transform;
+    }
+    @media (pointer: coarse) {
+      .cursor-glow { display: none; }
+    }
+
+    /* ---------- Loading screen ---------- */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+    .loader.hide { opacity: 0; visibility: hidden; }
+    .loader-title { font-size: 13px; color: var(--accent); text-align: center; padding: 0 16px; }
+    .loader-bar {
+      width: min(280px, 80vw);
+      height: 22px;
+      border: 3px solid #000;
+      background: #222;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+    .loader-fill {
+      height: 100%;
+      width: 0;
+      background: repeating-linear-gradient(90deg, var(--accent) 0 16px, #4c8f2a 16px 20px);
+      animation: loadFill 1.2s steps(10) forwards;
+    }
+    .loader-tip { font-size: 13px; color: var(--muted); }
+
+    /* ---------- Click to Enter ---------- */
+    .enter-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.35);
+      transition: opacity 0.7s ease, visibility 0.7s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .enter-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .enter-box {
+      padding: 22px 26px;
+      background: rgba(10, 10, 12, 0.7);
+      border: 4px solid #000;
+      border-radius: 8px;
+      box-shadow: 0 0 0 3px var(--accent), 0 0 40px var(--glow), inset 0 -6px 0 rgba(0,0,0,0.4);
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+    .enter-screen:hover .enter-box { transform: scale(1.04); }
+    .enter-title {
+      font-size: 16px;
+      color: #fff;
+      text-shadow: 0 0 12px var(--glow), 3px 3px 0 #000;
+      animation: blinkText 1.4s steps(2, jump-none) infinite;
+    }
+    .enter-sub { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+    /* ---------- Layout chính ---------- */
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 16px 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .glass {
+      position: relative;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid #000;
+      border-radius: 8px;
+      box-shadow: inset 0 -5px 0 rgba(0,0,0,0.35), 0 10px 30px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.12) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .ripple-host { position: relative; overflow: hidden; }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* ---------- Header / Clock ---------- */
+    .clock-card {
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .clock-card #weekday { color: var(--accent); }
+    .clock { font-size: 20px; text-shadow: 0 0 12px var(--glow); }
+
+    /* ---------- Dimension switch ---------- */
+    .dim-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .dim-btn {
+      font-family: 'MinecraftFont', monospace;
+      font-size: 9px;
+      color: #fff;
+      background: #3a3a3a;
+      border: 3px solid #000;
+      border-radius: 6px;
+      padding: 12px 6px;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.4);
+      transition: transform 0.1s, filter 0.2s, box-shadow 0.2s;
+    }
+    .dim-btn:hover { filter: brightness(1.2); }
+    .dim-btn:active { transform: translateY(3px); }
+    .dim-btn.active {
+      background: var(--accent);
+      box-shadow: 0 0 16px var(--glow), inset 0 -4px 0 rgba(0,0,0,0.4);
+    }
+
+    /* ---------- Profile ---------- */
+    .profile {
+      padding: 26px 20px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar-wrap {
+      width: 128px;
+      height: 128px;
+      border: 4px solid #000;
+      border-radius: 12px;
+      background: #1a1a1a;
+      box-shadow: 0 0 0 3px var(--accent), 0 0 30px var(--glow);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .avatar-wrap:hover { transform: scale(1.07) rotate(-1deg); }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .name { font-size: 15px; margin: 8px 0 0; text-shadow: 0 0 10px var(--glow); }
+    .mc-name { margin: 0; color: var(--accent); font-weight: 800; font-size: 15px; }
+    .meta { margin: 0; color: var(--muted); font-size: 14px; }
+    .bio { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #e6e6e6; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 6px 14px;
+      border: 2px solid #000;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.45);
+      font-size: 13px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #4cff4c;
+      border: 2px solid #000;
+      box-shadow: 0 0 8px #4cff4c;
+      animation: blink 1.6s steps(2) infinite;
+    }
+    .dot.sleep { background: #888; box-shadow: none; animation: none; }
+    .sleep-icon { font-size: 15px; }
+
+    /* ---------- Music Player ---------- */
+    .player {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+    }
+    .player-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-title { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-artist { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #222;
+      border: 2px solid #000;
+      outline: none;
+      cursor: pointer;
+    }
+    .range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border: 2px solid #000;
+      box-shadow: 0 0 8px var(--glow);
+    }
+    .range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border: 2px solid #000;
+      border-radius: 0;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls { display: flex; justify-content: center; gap: 12px; }
+    .ctrl-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #3a3a3a;
+      border: 3px solid #000;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.4);
+      transition: transform 0.1s, filter 0.2s;
+    }
+    .ctrl-btn:hover { filter: brightness(1.25); }
+    .ctrl-btn:active { transform: translateY(3px); }
+    .ctrl-btn.play { background: var(--accent); width: 52px; height: 52px; }
+
+    .volume {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .volume .range { flex: 1; }
+
+    /* ---------- Social Links (Block) ---------- */
+    .socials {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .link-block {
+      --c: #5fb83c;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 10px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      background: linear-gradient(180deg, #4a4a4a 0%, #2f2f2f 100%);
+      border: 3px solid #000;
+      border-radius: 6px;
+      box-shadow: inset 0 -6px 0 rgba(0,0,0,0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: pixelIn 0.5s steps(5) backwards;
+    }
+    .link-block i {
+      font-size: 28px;
+      color: var(--c);
+      filter: drop-shadow(0 0 6px var(--c));
+      transition: transform 0.3s;
+    }
+    .link-block:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.5), 0 0 22px var(--c), inset 0 -6px 0 rgba(0,0,0,0.35);
+    }
+    .link-block:hover i { transform: scale(1.15) rotate(-5deg); }
+    .link-block.pressed {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: inset 0 3px 0 rgba(0,0,0,0.4);
+    }
+
+    /* ---------- Stats (Counter) ---------- */
+    .stats {
+      padding: 16px 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+    .stat .num {
+      font-family: 'MinecraftFont', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--glow);
+    }
+    .stat .label { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+    .footer { text-align: center; font-size: 12px; margin-top: 8px; }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 200;
+      transform: translate(-50%, 20px);
+      padding: 12px 18px;
+      background: #111;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 16px var(--glow);
+      font-family: 'MinecraftFont', monospace;
+      font-size: 9px;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Animations ---------- */
+    .fade-up { animation: fadeUp 0.7s ease backwards; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pixelIn {
+      from { opacity: 0; transform: scale(0.4); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes blink { 50% { opacity: 0.3; } }
+    @keyframes blinkText { 50% { opacity: 0.2; } }
+    @keyframes rippleAnim { to { transform: scale(2.5); opacity: 0; } }
+    @keyframes loadFill { to { width: 100%; } }
+    @keyframes portalPulse {
+      0%, 100% { opacity: 0.35; }
+      50%      { opacity: 0.7; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (min-width: 600px) {
+      .container { max-width: 620px; }
+      .socials { grid-template-columns: repeat(5, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .player { text-align: center; }
+      .volume { width: 100%; }
+      .dim-btn { font-size: 8px; }
+      .name { font-size: 13px; }
+      .enter-title { font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="overworld locked">
+
+  <!-- Loading screen -->
+  <div id="loader" class="loader" aria-hidden="true">
+    <div class="loader-title pixel">ĐANG TẢI THẾ GIỚI...</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <div class="loader-tip">Mẹo: thử đổi Dimension ở trên đầu trang!</div>
+  </div>
+
+  <!-- Click to Enter -->
+  <div id="enterScreen" class="enter-screen" role="button" tabindex="0" aria-label="Click to enter">
+    <div class="enter-box">
+      <div class="enter-title pixel">CLICK TO ENTER</div>
+      <div class="enter-sub">Nhấn vào bất kỳ đâu để vào thế giới</div>
+    </div>
+  </div>
+
+  <!-- Lớp nền -->
+  <img id="bgImg" class="bg-img" alt="" loading="lazy" hidden>
+  <div class="overlay"></div>
+  <div class="portal-fx"></div>
+  <canvas id="particles"></canvas>
+  <div id="cursorGlow" class="cursor-glow"></div>
+
+  <main class="container">
+
+    <!-- Header: thứ, ngày, đồng hồ -->
+    <header class="clock-card glass fade-up">
+      <div id="weekday" class="pixel small">---</div>
+      <div id="date" class="muted">--/--/----</div>
+      <div id="clock" class="pixel clock">--:--:--</div>
+    </header>
+
+    <!-- Chuyển Dimension -->
+    <nav class="dim-switch fade-up" aria-label="Chọn Dimension">
+      <button class="dim-btn ripple-host" data-dim="overworld">Overworld</button>
+      <button class="dim-btn ripple-host" data-dim="nether">Nether</button>
+      <button class="dim-btn ripple-host" data-dim="end">The End</button>
+    </nav>
+
+    <!-- Hồ sơ người chơi -->
+    <section class="profile glass fade-up">
+      <div id="avatarWrap" class="avatar-wrap ripple-host" title="Nhấn để sao chép tên">
+        <img id="avatar" alt="Avatar">
+      </div>
+
+      <h1 id="username" class="pixel name">@username</h1>
+      <p id="mcName" class="mc-name"></p>
+
+      <p class="meta"><i class="fa-solid fa-location-dot"></i> <span id="location"></span></p>
+      <p id="bio" class="bio"></p>
+
+      <div class="status-pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText"></span>
+        <span id="sleepIcon" class="sleep-icon" hidden>💤</span>
+      </div>
+    </section>
+
+    <!-- Music Player -->
+    <section class="player glass fade-up" aria-label="Trình phát nhạc">
+      <div class="player-info">
+        <div id="trackTitle" class="track-title pixel">---</div>
+        <div id="trackArtist" class="track-artist">---</div>
+
+        <input id="seek" class="range" type="range" min="0" max="100" value="0" aria-label="Tua nhạc">
+        <div class="time-row">
+          <span id="curTime">0:00</span>
+          <span id="durTime">0:00</span>
+        </div>
+
+        <div class="controls">
+          <button id="prevBtn" class="ctrl-btn ripple-host" aria-label="Bài trước"><i class="fa-solid fa-backward-step"></i></button>
+          <button id="playBtn" class="ctrl-btn play ripple-host" aria-label="Phát / Tạm dừng"><i id="playIcon" class="fa-solid fa-play"></i></button>
+          <button id="nextBtn" class="ctrl-btn ripple-host" aria-label="Bài tiếp"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+
+        <div class="volume">
+          <i class="fa-solid fa-volume-high"></i>
+          <input id="volume" class="range" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Âm lượng">
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Links (Block) -->
+    <section class="socials" id="socials" aria-label="Mạng xã hội"></section>
+
+    <!-- Thống kê (counter) -->
+    <section class="stats glass fade-up" id="stats" aria-label="Thống kê"></section>
+
+    <footer class="footer muted">Made with ⛏ in the Overworld</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================
+       CẤU HÌNH – chỉnh toàn bộ thông tin cá nhân tại đây
+       ========================================================== */
+    const CONFIG = {
+      username: "@XPOXKI  ",
+      mcName: "XPOXKI",
+      location: "Hà Nội, Việt Nam",
+      status: "Đang online",
+      sleeping: true,                       // true → hiện 💤 và chấm xám
+
+      avatar: " https://i.ibb.co/gs0TwQW/xpoki.jpg",
+
+      bio: "Builder • Survival enjoyer • Nether explorer ⛏",
+
+      // URL ảnh nền cho từng Dimension. Để trống = dùng gradient mặc định.
+      backgrounds: {
+        overworld: "",
+        nether: "",
+        end: ""
+      },
+
+      // Danh sách nhạc. Thêm bài mới bằng cách copy một khối { title, artist, src }.
+      music: [
+        {
+          title: "Phép Màu",
+          artist: "MAYDAYs ft Minh Tốc",
+          src: "https://raw.githubusercontent.com/banamkhoi/linh-ting/main/Y2Mate.is%20-%20Php%20Mu%20n%20C%20G%20OST%20-%20MAYDAYs%20ft%20Minh%20Tc%20_%20Official%20Lyric%20Video.mp3"
+        }
+      ],
+      autoPlay: true,                        // Click to Enter xong thì tự phát nhạc
+
+      // Mạng xã hội
+      socials: [
+        { name: "Discord",  icon: "fa-brands fa-discord",  url: "https://discord.gg/zx2Wj5BZsp",  color: "#5865f2" },
+        { name: "TikTok",   icon: "fa-brands fa-tiktok",   url: "https://www.tiktok.com/@xpoxki",   color: "#25f4ee" },
+        { name: "YouTube",  icon: "fa-brands fa-youtube",  url: "https://www.youtube.com/@xPoxki",  color: "#ff3b3b" },
+        { name: "Facebook", icon: "fa-brands fa-facebook", url: "https://www.facebook.com/profile.php?id=61594719832845", color: "#1877f2" },
+        { name: "Zypage",   icon: "fa-solid fa-link",      url: "https://zypage.com/",  color: "#5fb83c" }
+      ],
+
+      // Thống kê (lượt truy cập được tính tự động)
+      stats: [
+        { label: "Builds",    value: 128  },
+        { label: "Giờ chơi",  value: 1500 },
+        { label: "Thành tựu", value: 42   }
+      ],
+
+      particles: 45
+    };
+
+    /* ==========================================================
+       TIỆN ÍCH
+       ========================================================== */
+    const $ = (sel) => document.querySelector(sel);
+    const DIMS = ["overworld", "nether", "end"];
+    const PARTICLE_COLORS = { overworld: "#9be36a", nether: "#ffb347", end: "#d9a6ff" };
+    const DIM_LABELS = { overworld: "Overworld", nether: "Nether", end: "The End" };
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    // Hiệu ứng ripple tại vị trí click
+    function ripple(el, e) {
+      const r = el.getBoundingClientRect();
+      const size = Math.max(r.width, r.height);
+      const span = document.createElement("span");
+      span.className = "ripple";
+      span.style.width = span.style.height = size + "px";
+      const cx = e && e.clientX ? e.clientX : r.left + r.width / 2;
+      const cy = e && e.clientY ? e.clientY : r.top + r.height / 2;
+      span.style.left = cx - r.left - size / 2 + "px";
+      span.style.top = cy - r.top - size / 2 + "px";
+      el.appendChild(span);
+      span.addEventListener("animationend", () => span.remove());
+    }
+
+    // Hiệu ứng nhấn khối như bấm block trong Minecraft
+    function pressBlock(el) {
+      el.classList.add("pressed");
+      setTimeout(() => el.classList.remove("pressed"), 150);
+    }
+
+    /* ==========================================================
+       LOADING SCREEN
+       ========================================================== */
+    function hideLoader() {
+      $("#loader").classList.add("hide");
+    }
+    window.addEventListener("load", () => setTimeout(hideLoader, 1300));
+    setTimeout(hideLoader, 4000);
+
+    /* ==========================================================
+       CLICK TO ENTER
+       – Trang bị khóa (blur) cho tới khi người dùng click.
+       – Click xong: bỏ blur và tự phát nhạc (cử chỉ click cho phép phát âm thanh).
+       ========================================================== */
+    let entered = false;
+
+    function enterWorld() {
+      if (entered) return;
+      entered = true;
+
+      document.body.classList.remove("locked");
+      $("#enterScreen").classList.add("hide");
+
+      if (CONFIG.autoPlay) play(true);
+    }
+
+    const enterScreen = $("#enterScreen");
+    enterScreen.addEventListener("click", enterWorld);
+    enterScreen.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        enterWorld();
+      }
+    });
+
+    /* ==========================================================
+       HỒ SƠ
+       ========================================================== */
+    function renderProfile() {
+      $("#username").textContent = CONFIG.username;
+      $("#mcName").textContent = "⛏ " + CONFIG.mcName;
+      $("#location").textContent = CONFIG.location;
+      $("#bio").textContent = CONFIG.bio;
+      $("#statusText").textContent = CONFIG.status;
+
+      const avatar = $("#avatar");
+      avatar.src = CONFIG.avatar;
+      avatar.alt = CONFIG.mcName;
+      avatar.loading = "lazy";
+
+      $("#sleepIcon").hidden = !CONFIG.sleeping;
+      $("#statusDot").classList.toggle("sleep", CONFIG.sleeping);
+    }
+
+    $("#avatarWrap").addEventListener("click", (e) => {
+      ripple(e.currentTarget, e);
+      const copy = navigator.clipboard
+        ? navigator.clipboard.writeText(CONFIG.mcName)
+        : Promise.reject();
+      copy.then(() => toast("Đã sao chép: " + CONFIG.mcName))
+          .catch(() => toast("Tên game: " + CONFIG.mcName));
+    });
+
+    /* ==========================================================
+       ĐỒNG HỒ THỜI GIAN THỰC
+       ========================================================== */
+    const DAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    function tick() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      $("#weekday").textContent = DAYS[now.getDay()];
+      $("#date").textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      $("#clock").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ==========================================================
+       DIMENSION (Overworld / Nether / End)
+       ========================================================== */
+    let particleColor = PARTICLE_COLORS.overworld;
+
+    function setDimension(dim, silent = false) {
+      if (!DIMS.includes(dim)) dim = "overworld";
+
+      document.body.classList.remove(...DIMS);
+      document.body.classList.add(dim);
+
+      document.querySelectorAll(".dim-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.dim === dim)
+      );
+
+      const bg = $("#bgImg");
+      const url = CONFIG.backgrounds[dim];
+      if (url) {
+        bg.src = url;
+        bg.hidden = false;
+      } else {
+        bg.removeAttribute("src");
+        bg.hidden = true;
+      }
+
+      particleColor = PARTICLE_COLORS[dim];
+
+      try { localStorage.setItem("mc-bio-dim", dim); } catch (_) {}
+      if (!silent) toast("Đã chuyển sang " + DIM_LABELS[dim]);
+    }
+
+    document.querySelectorAll(".dim-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        ripple(btn, e);
+        setDimension(btn.dataset.dim);
+      });
+    });
+
+    /* ==========================================================
+       MẠNG XÃ HỘI
+       ========================================================== */
+    function renderSocials() {
+      const box = $("#socials");
+      box.innerHTML = "";
+      CONFIG.socials.forEach((s, i) => {
+        const a = document.createElement("a");
+        a.className = "link-block";
+        a.href = s.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.style.setProperty("--c", s.color);
+        a.style.animationDelay = i * 90 + "ms";
+        a.innerHTML = `<i class="${s.icon}" aria-hidden="true"></i><span>${s.name}</span>`;
+        a.addEventListener("click", (e) => {
+          ripple(a, e);
+          pressBlock(a);
+          toast("Đang mở " + s.name + "...");
+        });
+        box.appendChild(a);
+      });
+    }
+
+    /* ==========================================================
+       COUNTER (lượt truy cập + thống kê)
+       ========================================================== */
+    function getVisits() {
+      try {
+        const n = (parseInt(localStorage.getItem("mc-bio-visits"), 10) || 0) + 1;
+        localStorage.setItem("mc-bio-visits", String(n));
+        return n;
+      } catch (_) {
+        return 1;
+      }
+    }
+
+    function countUp(el, target, duration = 1600) {
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.floor(target * eased).toLocaleString("vi-VN");
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function renderStats() {
+      const box = $("#stats");
+      const items = [{ label: "Lượt truy cập", value: getVisits() }, ...CONFIG.stats];
+      box.innerHTML = "";
+      items.forEach((s) => {
+        const div = document.createElement("div");
+        div.className = "stat";
+        div.innerHTML = `<div class="num">0</div><div class="label">${s.label}</div>`;
+        box.appendChild(div);
+        countUp(div.querySelector(".num"), s.value);
+      });
+    }
+
+    /* ==========================================================
+       MUSIC PLAYER
+       ========================================================== */
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.volume = 0.5;
+
+    let trackIndex = 0;
+
+    const player = {
+      title: $("#trackTitle"),
+      artist: $("#trackArtist"),
+      seek: $("#seek"),
+      cur: $("#curTime"),
+      dur: $("#durTime"),
+      icon: $("#playIcon"),
+    };
+
+    function fmt(sec) {
+      if (!isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function loadTrack(i) {
+      const list = CONFIG.music;
+      if (!list.length) return;
+      trackIndex = (i + list.length) % list.length;
+      const t = list[trackIndex];
+
+      audio.src = t.src;
+      player.title.textContent = t.title;
+      player.artist.textContent = t.artist;
+      player.seek.value = 0;
+      player.cur.textContent = "0:00";
+      player.dur.textContent = "0:00";
+    }
+
+    function setPlaying(p) {
+      player.icon.className = p ? "fa-solid fa-pause" : "fa-solid fa-play";
+    }
+
+    function play(showError = false) {
+      return audio
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => {
+          setPlaying(false);
+          if (showError) toast("Không phát được nhạc – kiểm tra link mp3 trong CONFIG");
+        });
+    }
+
+    function pause() {
+      audio.pause();
+      setPlaying(false);
+    }
+
+    function togglePlay() {
+      if (audio.paused) play(true);
+      else pause();
+    }
+
+    function nextTrack() {
+      const wasPlaying = !audio.paused;
+      loadTrack(trackIndex + 1);
+      if (wasPlaying || entered) play(true);
+    }
+
+    function prevTrack() {
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+      }
+      const wasPlaying = !audio.paused;
+      loadTrack(trackIndex - 1);
+      if (wasPlaying || entered) play(true);
+    }
+
+    $("#playBtn").addEventListener("click", (e) => { ripple(e.currentTarget, e); togglePlay(); });
+    $("#nextBtn").addEventListener("click", (e) => { ripple(e.currentTarget, e); nextTrack(); });
+    $("#prevBtn").addEventListener("click", (e) => { ripple(e.currentTarget, e); prevTrack(); });
+
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      player.seek.value = (audio.currentTime / audio.duration) * 100;
+      player.cur.textContent = fmt(audio.currentTime);
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      player.dur.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener("ended", nextTrack);
+
+    audio.addEventListener("error", () => {
+      setPlaying(false);
+      if (entered) toast("Không tải được nhạc – kiểm tra link trong CONFIG");
+    });
+
+    player.seek.addEventListener("input", () => {
+      if (audio.duration) audio.currentTime = (player.seek.value / 100) * audio.duration;
+    });
+
+    $("#volume").addEventListener("input", (e) => {
+      audio.volume = parseFloat(e.target.value);
+    });
+
+    /* ==========================================================
+       PARTICLE PIXEL (canvas)
+       ========================================================== */
+    const canvas = $("#particles");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, parts = [];
+
+    function particleCount() {
+      if (reduceMotion) return 0;
+      return window.innerWidth < 600 ? 20 : CONFIG.particles;
+    }
+
+    function makeParticle() {
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        s: Math.random() * 3 + 2,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -(Math.random() * 0.4 + 0.1),
+        a: Math.random() * 0.6 + 0.3,
+        tw: Math.random() * Math.PI * 2
+      };
+    }
+
+    function resizeCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      parts = Array.from({ length: particleCount() }, makeParticle);
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = particleColor;
+      for (const p of parts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.tw += 0.03;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.tw));
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawParticles);
+    }
+
+    /* ==========================================================
+       CURSOR GLOW + PARALLAX NỀN
+       ========================================================== */
+    const glow = $("#cursorGlow");
+    const bgEl = $("#bgImg");
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    let gx = mx, gy = my;
+    let pxT = 0, pyT = 0, px = 0, py = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      pxT = (e.clientX / window.innerWidth - 0.5) * -24;
+      pyT = (e.clientY / window.innerHeight - 0.5) * -24;
+    });
+
+    function followLoop() {
+      gx += (mx - gx) * 0.15;
+      gy += (my - gy) * 0.15;
+      px += (pxT - px) * 0.08;
+      py += (pyT - py) * 0.08;
+      glow.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
+      bgEl.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.06)`;
+      requestAnimationFrame(followLoop);
+    }
+
+    /* ==========================================================
+       KHỞI TẠO
+       ========================================================== */
+    function init() {
+      renderProfile();
+      renderSocials();
+      renderStats();
+      loadTrack(0);
+
+      let savedDim = "overworld";
+      try { savedDim = localStorage.getItem("mc-bio-dim") || "overworld"; } catch (_) {}
+      setDimension(savedDim, true);
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      if (!reduceMotion) drawParticles();
+      if (finePointer && !reduceMotion) followLoop();
+    }
+
+    init();
+  </script>
+</body>
+</html>
