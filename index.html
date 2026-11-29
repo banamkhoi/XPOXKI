@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- SEO cơ bản -->
+  <!-- SEO cơ bản (title & favicon được cập nhật từ CONFIG bên dưới) -->
   <title>XPOXKII</title>
   <meta name="description" content="XPOXKI BIO">
   <meta name="theme-color" content="#5fb83c">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="@xpoxkii>
+  <meta property="og:title" content="@xpoxkii">
   <meta property="og:description" content="XPOXKI BIO">
-  <meta property="og:image" content=" https://i.ibb.co/gs0TwQW/xpoki.jpg">
+  <meta property="og:image" content="https://i.ibb.co/gs0TwQW/xpoki.jpg">
 
-  <!-- Favicon pixel (SVG inline) -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235b8c3a'/%3E%3Crect width='16' height='5' fill='%2370a447'/%3E%3Crect x='3' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='10' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23553'/%3E%3C/svg%3E">
+  <!-- Favicon mặc định (pixel). Sẽ bị thay bằng CONFIG.favicon nếu có -->
+  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235b8c3a'/%3E%3Crect width='16' height='5' fill='%2370a447'/%3E%3Crect x='3' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='10' y='8' width='3' height='3' fill='%23222'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23553'/%3E%3C/svg%3E">
 
   <!-- Font: Inter (đọc dễ) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -478,11 +478,20 @@
       filter: drop-shadow(0 0 6px var(--c));
       transition: transform 0.3s;
     }
+    .link-block .social-img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 6px;
+      filter: drop-shadow(0 0 6px var(--c));
+      transition: transform 0.3s;
+    }
     .link-block:hover {
       transform: translateY(-6px);
       box-shadow: 0 12px 24px rgba(0,0,0,0.5), 0 0 22px var(--c), inset 0 -6px 0 rgba(0,0,0,0.35);
     }
-    .link-block:hover i { transform: scale(1.15) rotate(-5deg); }
+    .link-block:hover i,
+    .link-block:hover .social-img { transform: scale(1.15) rotate(-5deg); }
     .link-block.pressed {
       transform: translateY(3px) scale(0.97);
       box-shadow: inset 0 3px 0 rgba(0,0,0,0.4);
@@ -661,7 +670,7 @@
     <!-- Thống kê (counter) -->
     <section class="stats glass fade-up" id="stats" aria-label="Thống kê"></section>
 
-    <footer class="footer muted">© 2026 Powered by leminhtuanbao and xpoxkii</footer>
+    <footer class="footer muted">Made with ⛏ in the Overworld</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -671,11 +680,18 @@
        CẤU HÌNH – chỉnh toàn bộ thông tin cá nhân tại đây
        ========================================================== */
     const CONFIG = {
+      // Tên hiển thị trên tab trình duyệt
+      pageTitle: "XPOXKII",
+
+      // Icon tab trình duyệt: đường dẫn file ảnh (vd "images/favicon.png") hoặc link ảnh.
+      // Để trống "https://i.ibb.co/gs0TwQW/xpoki.jpg" = dùng icon pixel mặc định.
+      favicon: "",
+
       username: "@XPOXKI  ",
       mcName: "XPOXKI",
       location: "Hà Nội, Việt Nam",
       status: "Đang online",
-      sleeping: true,                       // true → hiện 💤 và chấm xám
+      sleeping: true,                        // true → hiện 💤 và chấm xám
 
       avatar: "https://i.ibb.co/gs0TwQW/xpoki.jpg",
 
@@ -699,12 +715,14 @@
       autoPlay: true,                        // Click to Enter xong thì tự phát nhạc
 
       // Mạng xã hội
+      // - icon: class Font Awesome (dùng khi không có img)
+      // - img: đường dẫn/link ảnh logo (ưu tiên hơn icon). Nếu ảnh lỗi sẽ tự dùng icon.
       socials: [
         { name: "Discord",  icon: "fa-brands fa-discord",  url: "https://discord.gg/zx2Wj5BZsp",  color: "#5865f2" },
         { name: "TikTok",   icon: "fa-brands fa-tiktok",   url: "https://www.tiktok.com/@xpoxki",   color: "#25f4ee" },
         { name: "YouTube",  icon: "fa-brands fa-youtube",  url: "https://www.youtube.com/@xPoxki",  color: "#ff3b3b" },
         { name: "Facebook", icon: "fa-brands fa-facebook", url: "https://www.facebook.com/profile.php?id=61594719832845", color: "#1877f2" },
-        { name: "Zypage",   icon: "fa-solid fa-link",      url: "https://zypage.com/xpoxki",  color: "#5fb83c" }
+        { name: "Zypage",   icon: "fa-solid fa-link",      img: "images/zypage.png", url: "https://zypage.com/xpoxki", color: "#5fb83c" }
       ],
 
       // Thống kê (lượt truy cập được tính tự động)
@@ -755,6 +773,22 @@
     function pressBlock(el) {
       el.classList.add("pressed");
       setTimeout(() => el.classList.remove("pressed"), 150);
+    }
+
+    /* ==========================================================
+       TAB: TIÊU ĐỀ & ICON (lấy từ CONFIG)
+       ========================================================== */
+    function applyHead() {
+      document.title = CONFIG.pageTitle;
+
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute("content", CONFIG.pageTitle);
+
+      if (CONFIG.favicon) {
+        const link = $("#favicon");
+        link.href = CONFIG.favicon;
+        link.type = "";
+      }
     }
 
     /* ==========================================================
@@ -884,9 +918,32 @@
         a.href = s.url;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
+        a.setAttribute("aria-label", s.name);
         a.style.setProperty("--c", s.color);
         a.style.animationDelay = i * 90 + "ms";
-        a.innerHTML = `<i class="${s.icon}" aria-hidden="true"></i><span>${s.name}</span>`;
+
+        if (s.img) {
+          const img = document.createElement("img");
+          img.className = "social-img";
+          img.alt = s.name;
+          img.loading = "lazy";
+          img.src = s.img;
+          // Nếu ảnh lỗi, thay bằng icon Font Awesome
+          img.addEventListener("error", () => {
+            const i2 = document.createElement("i");
+            i2.className = s.icon;
+            i2.setAttribute("aria-hidden", "true");
+            img.replaceWith(i2);
+          });
+          a.appendChild(img);
+        } else {
+          a.innerHTML = `<i class="${s.icon}" aria-hidden="true"></i>`;
+        }
+
+        const label = document.createElement("span");
+        label.textContent = s.name;
+        a.appendChild(label);
+
         a.addEventListener("click", (e) => {
           ripple(a, e);
           pressBlock(a);
@@ -1116,6 +1173,7 @@
        KHỞI TẠO
        ========================================================== */
     function init() {
+      applyHead();
       renderProfile();
       renderSocials();
       renderStats();
